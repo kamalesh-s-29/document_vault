@@ -1,5 +1,8 @@
 package com.develoer.document_vault.controller;
 
+import com.develoer.document_vault.dto.AuthResponse;
+import com.develoer.document_vault.dto.LoginRequest;
+import com.develoer.document_vault.dto.RefreshTokenRequest;
 import com.develoer.document_vault.dto.RegisterRequest;
 import com.develoer.document_vault.service.AuthService;
 import jakarta.validation.Valid;
@@ -35,5 +38,21 @@ public class AuthController {
     public ResponseEntity<Map<String, String>> verifyEmail(@RequestParam("token") String token) {
         authService.verifyEmail(token);
         return ResponseEntity.ok(Map.of("message", "Email verified. You can now log in."));
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@Valid @RequestBody LoginRequest request) {
+        return authService.login(request);
+    }
+
+    @PostMapping("/refresh")
+    public AuthResponse refresh(@Valid @RequestBody RefreshTokenRequest request) {
+        return authService.refresh(request.refreshToken());
+    }
+
+    @PostMapping("/logout")
+    public Map<String, String> logout(@Valid @RequestBody RefreshTokenRequest request) {
+        authService.logout(request.refreshToken());
+        return Map.of("message", "Logged out");
     }
 }
