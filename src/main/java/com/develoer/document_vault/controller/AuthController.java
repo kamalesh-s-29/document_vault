@@ -1,6 +1,7 @@
 package com.develoer.document_vault.controller;
 
 import com.develoer.document_vault.dto.AuthResponse;
+import com.develoer.document_vault.dto.EmailRequest;
 import com.develoer.document_vault.dto.LoginRequest;
 import com.develoer.document_vault.dto.RefreshTokenRequest;
 import com.develoer.document_vault.dto.RegisterRequest;
@@ -54,5 +55,11 @@ public class AuthController {
     public Map<String, String> logout(@Valid @RequestBody RefreshTokenRequest request) {
         authService.logout(request.refreshToken());
         return Map.of("message", "Logged out");
+    }
+
+    @PostMapping("/resend-verification")
+    public Map<String, String> resendVerification(@Valid @RequestBody EmailRequest request) {
+        authService.resendVerification(request.email());
+        return Map.of("message", "If that account exists and is not verified yet, a new link was sent.");
     }
 }

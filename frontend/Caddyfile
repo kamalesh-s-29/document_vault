@@ -1,0 +1,22 @@
+# DOMAIN is a real domain name (Caddy then gets a free HTTPS certificate by itself)
+# or ":80" for plain HTTP.
+{$DOMAIN::80} {
+	encode gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy backend:8081
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

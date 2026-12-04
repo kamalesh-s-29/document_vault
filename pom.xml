@@ -79,6 +79,12 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- Real email sending (SMTP) -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-mail</artifactId>
+		</dependency>
+
 		<!-- JWT (Stage 4) -->
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>

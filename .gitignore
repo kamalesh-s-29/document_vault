@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Document Vault ###
+vault-storage/
+node_modules/
+frontend/dist/
+.env

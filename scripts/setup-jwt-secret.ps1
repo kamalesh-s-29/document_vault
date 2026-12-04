@@ -1,18 +1,26 @@
-# Creates the JWT_SECRET user environment variable once. The secret is random and
-# never written to any project file, so it can never be pushed to GitHub.
+# Creates the secret keys the app needs, once, as Windows user environment variables.
+# They are random and never written into the project, so they can never reach GitHub.
+#   JWT_SECRET        signs login tokens
+#   VAULT_MASTER_KEY  protects every file's encryption key.
+#                     BACK THIS UP. If you lose it, uploaded files can never be decrypted.
 $ErrorActionPreference = 'Stop'
 
-$existing = [Environment]::GetEnvironmentVariable('JWT_SECRET', 'User')
-if ($existing) {
-    Write-Host 'JWT_SECRET already exists. Nothing changed.' -ForegroundColor Yellow
-} else {
-    $bytes = New-Object byte[] 48
+function New-RandomKey([int]$byteCount) {
+    $bytes = New-Object byte[] $byteCount
     $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
     $rng.GetBytes($bytes)
     $rng.Dispose()
-    $secret = [Convert]::ToBase64String($bytes)
-    [Environment]::SetEnvironmentVariable('JWT_SECRET', $secret, 'User')
-    Write-Host 'JWT_SECRET created.' -ForegroundColor Green
+    return [Convert]::ToBase64String($bytes)
+}
+
+$keys = @{ 'JWT_SECRET' = 48; 'VAULT_MASTER_KEY' = 32 }
+foreach ($name in $keys.Keys) {
+    if ([Environment]::GetEnvironmentVariable($name, 'User')) {
+        Write-Host "$name already exists. Nothing changed." -ForegroundColor Yellow
+    } else {
+        [Environment]::SetEnvironmentVariable($name, (New-RandomKey $keys[$name]), 'User')
+        Write-Host "$name created." -ForegroundColor Green
+    }
 }
 
 foreach ($name in 'DB_USERNAME', 'DB_PASSWORD') {
@@ -22,4 +30,4 @@ foreach ($name in 'DB_USERNAME', 'DB_PASSWORD') {
 }
 
 Write-Host ''
-Write-Host 'Now close VS Code completely and open it again so it sees the new variable.'
+Write-Host 'Now close VS Code completely and open it again so it sees the new variables.'

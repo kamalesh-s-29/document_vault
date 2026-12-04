@@ -69,6 +69,10 @@ public class UserRepository {
         jdbcTemplate.update("UPDATE users SET email_verified = TRUE WHERE id = ?", userId);
     }
 
+    public java.util.List<UserAccount> listAll() {
+        return jdbcTemplate.query(SELECT_USER + " ORDER BY id", USER_MAPPER);
+    }
+
     public Optional<UserAccount> findByEmail(String email) {
         return jdbcTemplate.query(SELECT_USER + " WHERE email = ?", USER_MAPPER, email)
                 .stream().findFirst();
